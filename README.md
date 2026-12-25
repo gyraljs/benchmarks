@@ -5,7 +5,7 @@ correctness spec, then measured for bundle size, runtime, memory and startup.
 
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
 [![Node >= 24](https://img.shields.io/badge/node-%3E%3D24-339933?logo=nodedotjs&logoColor=white)](package.json)
-[![pnpm 12](https://img.shields.io/badge/pnpm-12.14.0-F69220?logo=pnpm&logoColor=white)](https://pnpm.io)
+[![pnpm 12](https://img.shields.io/badge/pnpm-12.29.0-F69220?logo=pnpm&logoColor=white)](https://pnpm.io)
 [![Last run: 2026-10-12](https://img.shields.io/badge/last%20run-2026--10--12-informational)](results/2026-10-12-full/NOTES.md)
 [![Frameworks: Gyral, React, Preact, Vue, Svelte, Solid, Lit](https://img.shields.io/badge/frameworks-Gyral%20%C2%B7%20React%20%C2%B7%20Preact%20%C2%B7%20Vue%20%C2%B7%20Svelte%20%C2%B7%20Solid%20%C2%B7%20Lit-6f42c1)](docs/apps.md)
 
@@ -61,8 +61,8 @@ What it is not:
 ## Results, 2026-10-12: Gyral 0.3.1
 
 Gyral 0.3.1 and Gyral 0.3.0, both from npm, against the current releases of the others, all
-measured in one run. This run measured 0.3.1 in the `gyral` slot, which has since moved to 0.3.8
-([The Gyral slots](#the-gyral-slots)); 0.3.2 through 0.3.6 build byte-identical apps, 0.3.7's are 8 to 31 bytes larger per app, and 0.3.8's another 103 to 196 bytes (JS, gzip -9). Full tables: [results.md](results/2026-10-12-full/results.md); notes:
+measured in one run. This run measured 0.3.1 in the `gyral` slot, which has since moved to 0.3.11
+([The Gyral slots](#the-gyral-slots)); 0.3.2 through 0.3.6 build byte-identical apps, 0.3.7's are 8 to 31 bytes larger per app, 0.3.8's another 103 to 196 bytes, and 0.3.11's another 10 to 18 bytes (JS, gzip -9). Full tables: [results.md](results/2026-10-12-full/results.md); notes:
 [NOTES.md](results/2026-10-12-full/NOTES.md); every sample is in `results.json`.
 
 |                                                    | Solid | Preact |  Lit | **Gyral 0.3.1** | Gyral 0.3.0 | Svelte |  Vue | React |
@@ -111,9 +111,9 @@ Caveats for this run:
 
 Two Gyral packages are measured, both installed from npm and pinned exactly:
 
-- `frameworks/gyral` is the current release, **Gyral 0.3.8**, written to the 0.3.1
+- `frameworks/gyral` is the current release, **Gyral 0.3.11**, written to the 0.3.1
   documentation (`define<State, Msg>()(tag, spec)`, `intentsOf` for pure list rows, `clientOnly`
-  builds). 0.3.2 through 0.3.6 only add to 0.3.1 (0.3.3 changes only `@gyral/mcp`; 0.3.4 fixes server rendering and the build-time component scan; 0.3.5 and 0.3.6 add template checks and development warnings), and 0.3.7's behavior changes (init commands after the first render, light-DOM page children, template rule 16) need nothing from these apps: the app sources are unchanged. Through 0.3.6 they build to the same bytes; 0.3.7's builds are 8 to 31 bytes larger per app (JS, gzip -9), below the 0.1 KiB that `pnpm sizes` shows. 0.3.8's behavior changes (render skipping, core as an exact-version peer, a development server that builds once per module version) need nothing from them either, since every view reads only its state; only the Vite config moves, from `gyralVitePreset()` to `gyral()`. 0.3.8's builds are 103 to 196 bytes larger per app than 0.3.7's (JS, gzip -9), 0.1 to 0.2 KiB in `pnpm sizes`.
+  builds). 0.3.2 through 0.3.6 only add to 0.3.1 (0.3.3 changes only `@gyral/mcp`; 0.3.4 fixes server rendering and the build-time component scan; 0.3.5 and 0.3.6 add template checks and development warnings), and 0.3.7's behavior changes (init commands after the first render, light-DOM page children, template rule 16) need nothing from these apps: the app sources are unchanged. Through 0.3.6 they build to the same bytes; 0.3.7's builds are 8 to 31 bytes larger per app (JS, gzip -9), below the 0.1 KiB that `pnpm sizes` shows. 0.3.8's behavior changes (render skipping, core as an exact-version peer, a development server that builds once per module version) need nothing from them either, since every view reads only its state; only the Vite config moves, from `gyralVitePreset()` to `gyral()`. 0.3.8's builds are 103 to 196 bytes larger per app than 0.3.7's (JS, gzip -9), 0.1 to 0.2 KiB in `pnpm sizes`. 0.3.9 through 0.3.11 change development checks, server rendering, hydration and dependencies, none of which these client-rendered production builds use; `ctx.props` keeping its identity (0.3.9) is the only runtime change they carry. 0.3.11's builds are 10 to 18 bytes larger per app than 0.3.8's.
 - `frameworks/gyral-0.3.0` is the previous release, **Gyral 0.3.0**, with the app sources
   measured on 2026-10-07, so a run shows what the newest release changed.
 
@@ -244,25 +244,40 @@ and committing a benchmark, comparing runs, and moving the Gyral slots to a new 
 A version comes in only once it has been published for two weeks (`minimumReleaseAge` in
 `pnpm-workspace.yaml`, Gyral's ADR 0032); pnpm 12 also checks the lockfile against it on every
 install. Besides the two exceptions above, TypeScript stays on 6.0 (typescript-eslint supports
-only `<6.1`), and Gyral 0.3.8, the owner-verified release in `frameworks/gyral`, comes in early
-through exact `minimumReleaseAgeExclude` entries until 2026-11-12.
+only `<6.1`), Solid on 1.x (below), and Gyral 0.3.11, the owner-verified release in
+`frameworks/gyral`, comes in early through exact `minimumReleaseAgeExclude` entries until
+2027-01-06.
 
-**2026-10-29, for Gyral 0.3.8 (epic gyral-337).** Every dependency moved to its newest version
-that is two weeks old, with the transitive tree resolved afresh: React and React DOM 19.3.1, Vue
-3.5.44, `@babel/core` 8.0.7 (Preact), Playwright 1.64.1, `@types/node` 26.6.5 and
-typescript-eslint 8.71.2; in the tree, the Solid compiler (babel-preset-solid 1.9.16) and
-rolldown 1.2.14 under Vite 8.3.4. Svelte 5.57.2, Solid 1.9.17, Preact 11.0.1 and Lit 3.3.3 were
-already the newest such releases. pnpm moved from 10.33.2 to 12.14.0, and the lit-html override
-from `package.json` to `pnpm-workspace.yaml`. The Preact preset (2.10.6, its newest release)
-still declares a peer of `@babel/core` 7.x, so installs warn of an unmet peer, but it runs Babel
-only when given a `babel` option, which this config doesn't pass: the Preact builds are
-byte-identical on 7.29.7 and 8.0.7. Held back as too young: eslint 10.13.0 and svelte-check
-4.7.7 (until 2026-10-30), typescript-eslint 8.72 (11-02), Vite 8.3.5 and pnpm 12.15 (11-04),
-Preact 11.0.2 and `@babel/core` 8.0.9 (11-06), Svelte 5.57.3 (11-09), Preact 11.1 (11-10) and
-`@types/node` 26.6.6 (11-11). seroval 1.6.11 (11-01) fixes two advisories in solid-js's
-dependency, but only Solid's server renderer loads seroval, and these apps render on the
-client, so it waits. No run has measured these versions yet; each run's `results.md` lists the
-versions it measured.
+**2026-12-25, with Gyral 0.3.11.** Every dependency moved to its newest version that is two weeks
+old, with the transitive tree resolved afresh: Preact 11.3.0, Vue 3.5.47, Svelte 5.60.2, Solid
+1.9.20, Vite 8.4.2 (rolldown 1.4.0), Playwright 1.66.0, `@babel/core` 8.1.7 (Preact), the
+frameworks' Vite plugins, ESLint 10.16.0 and typescript-eslint 8.75.0 among them, and pnpm
+12.29.0. React 19.3.1 and Lit 3.3.3 were already the newest such releases. JS per app (gzip -9),
+before and after:
+
+| Framework   |    Change, bytes |
+| ----------- | ---------------: |
+| Gyral       |       +11 to +17 |
+| Gyral 0.3.0 |       +48 to +59 |
+| Lit         |        -10 to -3 |
+| React       |     -128 to -120 |
+| Preact      |        +8 to +49 |
+| Vue         |     +511 to +542 |
+| Svelte      | +1,332 to +2,532 |
+| Solid       |     +156 to +164 |
+
+Svelte's growth is Svelte's own: updating only `svelte` from 5.57.2 to 5.60.2 on the old tools
+gives +1,371 to +2,585. Gyral 0.3.0 is the same release on both sides, so its change comes from
+the tools. The correctness spec passes for every build. **No run has measured these versions
+yet:** the results above are for the versions in each run's `results.md`.
+
+Solid 2 is out, but it is a new major version whose apps would need rewriting to its own
+documentation, so it is a change of its own. The Preact preset (2.10.6, its newest release) still
+declares a peer of `@babel/core` 7.x, so installs warn of an unmet peer, but it runs Babel only
+when given a `babel` option, which this config doesn't pass. `pnpm audit` reports 10 advisories,
+in css-what and domutils (under the Preact preset's prerendering, which is off) and in parse5 7.3.0
+(under Solid's compiler and Gyral's). They run only at build time, on this repository's own
+sources.
 
 ## Earlier runs
 
